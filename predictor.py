@@ -40,7 +40,7 @@ class Predictor:
         else:
             self.val_scores = self._get_val_scores()
 
-        #! results without TTA
+        #! 不使用 TTA 的结果
         self.test_scores = self._get_test_scores()
         self.test_labels = self._get_test_labels()
 
@@ -59,9 +59,9 @@ class Predictor:
                 self.cfg, 
                 self.model, 
                 self.thresholder, 
-                test_labels=self.test_labels,  # for CANDIAdapter
-                val_scores=self.val_scores,  # for CANDIAdapter
-                val_inputs=self.val_inputs if self.cfg.TEST.TTA.METHOD == 'CANDI' else None  # for CANDIAdapter
+                test_labels=self.test_labels,  # 供 CANDIAdapter 使用
+                val_scores=self.val_scores,  # 供 CANDIAdapter 使用
+                val_inputs=self.val_inputs if self.cfg.TEST.TTA.METHOD == 'CANDI' else None  # 供 CANDIAdapter 使用
                 )
 
             self.test_scores_w_tta = []
@@ -93,7 +93,7 @@ class Predictor:
         if self.tta:
             self.save_to_npy(test_scores_w_tta=self.test_scores_w_tta)
 
-        # log to W&B
+        # 记录到 W&B
         log_dict.update({f"Test/{metric}": value for metric, value in results.items()})
         if self.cfg.WANDB.ENABLE:
             wandb.log(log_dict)

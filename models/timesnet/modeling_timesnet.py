@@ -1,4 +1,4 @@
-# adapted from: https://github.com/thuml/Time-Series-Library/blob/main/models/TimesNet.py
+# 改编自：https://github.com/thuml/Time-Series-Library/blob/main/models/TimesNet.py
 
 import copy
 import torch
@@ -12,7 +12,7 @@ from layers.Conv_Blocks import Inception_Block_V1
 def FFT_for_Period(x, k=2):
     # [B, T, C]
     xf = torch.fft.rfft(x, dim=1)
-    # find period by amplitudes
+    # 根据振幅寻找周期
     frequency_list = abs(xf).mean(0).mean(-1)
     frequency_list[0] = 0
     _, top_list = torch.topk(frequency_list, k)
@@ -27,7 +27,7 @@ class TimesBlock(nn.Module):
         self.seq_len = configs.seq_len
         self.pred_len = configs.pred_len
         self.k = configs.top_k
-        # parameter-efficient design
+        # 参数高效的设计
         self.conv = nn.Sequential(
             Inception_Block_V1(configs.d_model, configs.d_ff,
                                num_kernels=configs.num_kernels),
@@ -43,7 +43,7 @@ class TimesBlock(nn.Module):
         res = []
         for i in range(self.k):
             period = period_list[i]
-            # padding
+            # 填充
             if (self.seq_len + self.pred_len) % period != 0:
                 length = (
                                  ((self.seq_len + self.pred_len) // period) + 1) * period
@@ -52,28 +52,28 @@ class TimesBlock(nn.Module):
             else:
                 length = (self.seq_len + self.pred_len)
                 out = x
-            # reshape
+            # 重塑形状
             out = out.reshape(B, length // period, period,
                               N).permute(0, 3, 1, 2).contiguous()
-            # 2D conv: from 1d Variation to 2d Variation
+            # 二维卷积：将一维变化转换为二维变化
             out = self.conv(out)
-            # reshape back
+            # 恢复形状
             out = out.permute(0, 2, 3, 1).reshape(B, -1, N)
             res.append(out[:, :(self.seq_len + self.pred_len), :])
         res = torch.stack(res, dim=-1)
-        # adaptive aggregation
+        # 自适应聚合
         period_weight = F.softmax(period_weight, dim=1)
         period_weight = period_weight.unsqueeze(
             1).unsqueeze(1).repeat(1, T, N, 1)
         res = torch.sum(res * period_weight, -1)
-        # residual connection
+        # 残差连接
         res = res + x
         return res
 
 
 class TimesNet(nn.Module):
     """
-    Paper link: https://openreview.net/pdf?id=ju_Uqw384Oq
+    论文链接：https://openreview.net/pdf?id=ju_Uqw384Oq
     """
 
     def __init__(self, configs):
@@ -100,12 +100,12 @@ class TimesNet(nn.Module):
         if self.use_normalizer:
             x_enc = self.normalizer(x_enc, "norm")
 
-        # embedding
+        # 嵌入
         enc_out = self.enc_embedding(x_enc, None)  # [B,T,C]
-        # TimesNet
+        # TimesNet 模块堆叠
         for i in range(self.layer):
             enc_out = self.layer_norm(self.model[i](enc_out))
-        # project back
+        # 投影回原始维度
         dec_out = self.projection(enc_out)
         
         if self.use_normalizer:
@@ -125,12 +125,12 @@ class TimesNet(nn.Module):
         else:
             reconstructed_x = self.forward(x)
 
-        # Calculate reconstruction loss
+        # 计算重构损失
         loss = F.mse_loss(reconstructed_x, x, reduction='none')
 
         score = loss.mean(dim=tuple(range(1, loss.dim())))
 
-        # Restore the original training state of the model
+        # 恢复模型原本的训练状态
         self.train(is_training)
 
         return score
@@ -143,18 +143,18 @@ class TimesNet(nn.Module):
         if self.cfg.TEST.TTA.ENABLE and self.cfg.TEST.TTA.METHOD == 'CANDI' and hasattr(self, 'sana_in'):
             x = x + self.sana_in(x)
         
-        # Forward pass through the encoder to get representations
+        # 通过编码器前向传播得到表征
         enc_out = self.enc_embedding(x, None)  # [B,T,C]
-        # TimesNet
+        # TimesNet 模块堆叠
         for i in range(self.layer):
             enc_out = self.layer_norm(self.model[i](enc_out))
 
-        #! l2-normalize the representations
+        #! 对表征做 L2 归一化
         # z = enc_out.mean(dim=1)
         z = enc_out[:, -1, :]
         # z = F.normalize(z, p=2, dim=1)
         
-        # Restore the original training state of the model
+        # 恢复模型原本的训练状态
         self.train(is_training)
         
         return z

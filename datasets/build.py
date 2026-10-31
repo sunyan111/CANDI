@@ -1,4 +1,4 @@
-# adapted from: https://github.com/thuml/Anomaly-Transformer/data_factory/data_loader.py
+# 改编自：https://github.com/thuml/Anomaly-Transformer/data_factory/data_loader.py
 import os
 import pickle
 import numpy as np
@@ -47,7 +47,7 @@ class TSDataset(Dataset):
         raise NotImplementedError
 
     def _split_train_val(self, train, train_labels):
-        # use the latter portion of the training data as validation data.
+        # 使用训练数据的后一部分作为验证数据。
         assert self.train_ratio < 1.0
 
         train_len = int(len(train) * self.train_ratio)
@@ -106,7 +106,7 @@ class TSDataset(Dataset):
 
 class SMDSegLoader(TSDataset):
     def __init__(self, cfg, split):
-        self.entity = cfg.DATA.NAME.split('_')[1]  #? e.g., SMD_1-1
+        self.entity = cfg.DATA.NAME.split('_')[1]  #? 例如：SMD_1-1
         super(SMDSegLoader, self).__init__(cfg, split)
 
     def _load_data(self):
@@ -118,7 +118,7 @@ class SMDSegLoader(TSDataset):
         with open(os.path.join(self.data_dir, 'preprocessed', f'machine-{self.entity}_test_label.pkl'), 'rb') as f:
             test_labels = pickle.load(f)
         test_labels = test_labels.astype(int)
-        # placeholder for train, val labels
+        # 训练集和验证集标签的占位值
         train_labels = np.zeros(train.shape[0])
 
         if self.train_ratio < 1.0:

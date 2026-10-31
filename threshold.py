@@ -41,9 +41,9 @@ class Thresholder:
 
     def set_threshold(self, threshold: float):
         """
-        Set a custom threshold value.
-        
-        Args:
-            threshold (float): The new threshold value to set.
+        设置自定义阈值。
+
+        参数：
+            threshold (float)：要设置的阈值。
         """
         self.threshold = threshold

@@ -15,22 +15,22 @@ class Adapter:
     @torch.enable_grad()
     def adapt(self, inputs, scores):
         """
-        This method is a placeholder for the adapt function.
-        It should be overridden in subclasses to implement specific adaptation logic.
+        该方法是 adapt 函数的占位实现。
+        子类需要重写该方法以实现具体的适应逻辑。
         """
         raise NotImplementedError("The adapt method should be implemented in subclasses.")
 
 
 def construct_adapter(cfg, model, thresholder, **kwargs):
     """
-    Constructs an adapter for the given model based on the configuration.
-    
-    Args:
-        cfg: Configuration object containing settings for the adapter.
-        model: The model to be adapted.
-        
-    Returns:
-        An instance of Adapter configured with the provided model and settings.
+    根据配置为给定模型构建适配器。
+
+    参数：
+        cfg：包含适配器配置项的配置对象。
+        model：待适应的模型。
+
+    返回：
+        使用给定模型和配置构造的 Adapter 实例。
     """
     model_name = cfg.MODEL.NAME
     

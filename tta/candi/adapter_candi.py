@@ -54,12 +54,12 @@ class SANA(nn.Module):
         self.gating = nn.Parameter(self.cfg.TEST.TTA.CANDI.GATING_INIT * torch.ones(self.n_var))
 
         if self.cfg.SANA.TYPE == "TCN_iTrans":
-            # Variable-wise Temporal Embedding
+            # 逐变量的时间嵌入
             self.temporal_embedding = nn.ModuleList([
                 TemporalEmbedding(cfg) for _ in range(self.n_var)
             ])
 
-            # Encoder
+            # 编码器
             self.encoder = Encoder(
                 [
                     EncoderLayer(
@@ -75,7 +75,7 @@ class SANA(nn.Module):
                 norm_layer=torch.nn.LayerNorm(self.cfg_model.d_model)
             )
 
-            # Projection layer
+            # 投影层
             self.projection = nn.ModuleList([
                 nn.Linear(self.cfg_model.d_model, self.cfg.DATA.WIN_SIZE) for _ in range(self.n_var)
             ])
@@ -123,7 +123,7 @@ class CANDIAdapter(Adapter):
         self.val_scores = kwargs['val_scores']
         self.val_inputs = kwargs['val_inputs']
         self.val_representations = self.model.get_representations(self.val_inputs)
-        # Save val_representations to a file in numpy format
+        # 将 val_representations 以 numpy 格式保存到文件
         val_repr_path = f"{self.cfg.RESULT_DIR}/val_representations.npy"
         np.save(val_repr_path, self.val_representations.detach().cpu().numpy())
         print(f"Validation representations saved to {val_repr_path}")
@@ -132,14 +132,14 @@ class CANDIAdapter(Adapter):
         self.val_representations_cov = torch.cov(self.val_representations.T)
         self.representations_cov_inv = torch.linalg.pinv(self.val_representations_cov)
 
-        # Top-k (hard) selection
+        # Top-k（困难样本）筛选
         self.topk = int(len(self.val_scores) * self.cfg.TEST.THRESHOLD.ANOMALY_RATIO / 100)
         topk_indices = np.argpartition(self.val_scores, -self.topk)[-self.topk:]
         self.topk_scores = self.val_scores[topk_indices]
         self.topk_inputs = self.val_inputs[topk_indices]
         self.topk_representations = self.val_representations[topk_indices]
 
-        # Q1 ~ Q3 (moderate) selection
+        # Q1 ~ Q3（中等样本）筛选
         self.q1 = np.percentile(self.val_scores, 25)
         self.q3 = np.percentile(self.val_scores, 75)
         moderate_mask = (self.val_scores > self.q1) & (self.val_scores < self.q3)
@@ -164,7 +164,7 @@ class CANDIAdapter(Adapter):
     def get_samples_to_adapt(self, x, scores):
         if not self.cfg.TEST.TTA.CANDI.USE_FPM:
             mask_moderate = scores < self.thresholder.threshold
-            selected_x_moderate = x[mask_moderate]  # Handle as moderate for implementation convenience
+            selected_x_moderate = x[mask_moderate]  # 为便于实现，这里按中等样本处理
             if len(selected_x_moderate) > 0:
                 selected_indices_moderate = mask_moderate.nonzero(as_tuple=True)[0]
                 offset = self.iter * len(scores)
@@ -191,10 +191,10 @@ class CANDIAdapter(Adapter):
             mask_hard_sim = mahalanobis_dist_square_hard < chi2_threshold
             mask_hard_sim = mask_hard_sim.any(dim=1)
 
-            # Also consider anomaly score threshold
+            # 同时考虑异常分数阈值
             mask_hard_score = scores > self.thresholder.threshold
 
-            # Combine both masks
+            # 合并两个掩码
             mask_hard = mask_hard_sim & mask_hard_score
 
             selected_x_hard = x[mask_hard]
@@ -211,7 +211,7 @@ class CANDIAdapter(Adapter):
             selected_x_hard = torch.tensor([]).to(x.device)
 
         if self.cfg.TEST.TTA.CANDI.USE_MODERATE:
-            # Moderate selection based on Q1, Q3 and Mahalanobis distance
+            # 基于 Q1、Q3 和马氏距离筛选中等样本
             mask_moderate_score = (scores > self.q1) & (scores < self.q3)
             mask_moderate_score = scores < self.thresholder.threshold
 
@@ -248,7 +248,7 @@ class CANDIAdapter(Adapter):
     def adapt(self, x, scores):
         self.get_samples_to_adapt(x, scores)
 
-        # Hard adaptation
+        # 困难样本适应
         if self.n_samples_to_adapt_hard >= self.cfg.TEST.TTA.CANDI.MIN_SAMPLES:
             self.n_adapt += 1
             self.samples_to_adapt_hard = torch.concat(self.samples_to_adapt_hard, dim=0)
@@ -266,7 +266,7 @@ class CANDIAdapter(Adapter):
             self.samples_to_adapt_hard = []
             self.n_samples_to_adapt_hard = 0
 
-        # Moderate adaptation
+        # 中等样本适应
         if self.n_samples_to_adapt_moderate >= self.cfg.TEST.TTA.CANDI.MIN_SAMPLES:
             self.n_adapt += 1
             self.samples_to_adapt_moderate = torch.concat(self.samples_to_adapt_moderate, dim=0)
@@ -286,8 +286,8 @@ class CANDIAdapter(Adapter):
     
     def calculate_loss(self, x):
         """
-        This method is a placeholder for the calculate_loss function.
-        It should be overridden in subclasses to implement specific loss calculation logic.
+        该方法是 calculate_loss 函数的占位实现。
+        子类需要重写该方法以实现具体的损失计算逻辑。
         """
         raise NotImplementedError("The calculate_loss method should be implemented in subclasses.")
             

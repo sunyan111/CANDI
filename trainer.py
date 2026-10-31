@@ -35,12 +35,12 @@ class Trainer:
         self.cur_epoch = 0
         self.cur_iter = 0
 
-        # Create the train and val (test) loaders.
+        # 创建训练集和验证集（以及测试集）的 DataLoader。
         self.train_loader = get_train_dataloader(self.cfg)
         self.val_loader = get_val_dataloader(self.cfg)
         self.test_loader = get_test_dataloader(self.cfg)
 
-        # create optimizer
+        # 创建优化器
         if self.optimizer is None:
             self.create_optimizer()
 
@@ -48,16 +48,17 @@ class Trainer:
         self.optimizer = optim.construct_optimizer(self.model, self.cfg)
 
     def train(self):
+        #最佳指标指的是验证损失
         metric_best = self.cfg.TRAIN.METRIC_BEST
         for cur_epoch in tqdm(range(self.cfg.SOLVER.START_EPOCH, self.cfg.SOLVER.MAX_EPOCH)):
             self.train_epoch()
 
-            # Evaluate the model on validation set.
+            # 在验证集上评估模型。
             if self._is_eval_epoch(cur_epoch):
                 tracking_meter = self.eval_epoch()
-                # check improvement
+                # 检查指标是否提升
                 is_best = self._check_improvement(tracking_meter.avg, metric_best)
-                # Save a checkpoint on improvement.
+                # 指标提升时保存 checkpoint。
                 if is_best:
                     with open(mkdir(self.cfg.RESULT_DIR) / "best_result.txt", 'w') as f:
                         f.write(f"Val/{tracking_meter.name}: {tracking_meter.avg}\tEpoch: {self.cur_epoch}")
@@ -76,7 +77,7 @@ class Trainer:
             return cur_metric > metric_best
 
     def train_epoch(self):
-        # set meters
+        # 初始化指标统计器
         batch_time = AverageMeter('Time', ':6.3f')
         data_time = AverageMeter('Data', ':6.3f')
         metric_meters = self._get_metric_meters()
@@ -87,9 +88,10 @@ class Trainer:
             prefix="Epoch: [{}]".format(self.cur_epoch)
         )
 
-        # switch to train mode
+        # 切换到训练模式
         self.model.train()
 
+#批次数量，意思是一个epoch有多少个batch
         data_size = len(self.train_loader)
 
         start = time.time()
@@ -97,27 +99,27 @@ class Trainer:
         for idx, inputs in enumerate(self.train_loader):
             cur_iter = idx + 1
             self.cur_iter = cur_iter
-            # dictionary for logging values
+            # 用于记录日志值的字典
             log_dict = {}
 
-            # measure data loading time
+            # 统计数据加载时间
             data_time.update(time.time() - start)
 
-            # Update the learning rate.
+            # 更新学习率。
             lr = optim.get_epoch_lr(self.cur_epoch + float(cur_iter) / data_size, self.cfg)
-            if isinstance(self.optimizer, tuple):  # USAD
+            if isinstance(self.optimizer, tuple):  # USAD 使用多个优化器
                 [optim.set_lr(optimizer, lr) for optimizer in self.optimizer]
             else:
                 optim.set_lr(self.optimizer, lr)
 
-            # log to W&B
+            # 记录到 W&B
             log_dict.update({
                 "lr/": lr
             })
 
             outputs = self.train_step(inputs)
 
-            # update metric and loss meters, and log to W&B
+            # 更新指标与损失统计器，并记录到 W&B
             batch_size = self._find_batch_size(inputs)
             self._update_metric_meters(metric_meters, outputs["metrics"], batch_size)
             self._update_loss_meters(loss_meters, outputs["losses"], batch_size)
@@ -131,7 +133,7 @@ class Trainer:
             if self._is_display_iter(cur_iter, len(self.train_loader)):
                 progress.display(cur_iter)
 
-            # measure elapsed time
+            # 统计已用时间
             batch_time.update(time.time() - start)
             start = time.time()
 
@@ -140,7 +142,7 @@ class Trainer:
 
         log_dict = {}
 
-        # log to W&B
+        # 记录到 W&B
         if self.cfg.WANDB.ENABLE:
             wandb.log(log_dict, commit=False)
 
@@ -163,7 +165,7 @@ class Trainer:
             loss_meter.update(loss.item(), batch_size)
 
     def train_step(self, inputs):
-        #! override for different methods
+        #! 不同方法需要重写此方法
         inputs = prepare_inputs(inputs)
         outputs = self.model(inputs)
         loss = outputs["losses"][0]
@@ -178,7 +180,7 @@ class Trainer:
 
     def _find_batch_size(self, inputs):
         """
-        Find the first dimension of a tensor in a nested list/tuple/dict of tensors.
+        在嵌套的 list/tuple/dict 中查找张量的第一维（即 batch 大小）。
         """
         if isinstance(inputs, (list, tuple)):
             for t in inputs:
@@ -212,7 +214,7 @@ class Trainer:
         )
         log_dict = {}
 
-        # switch to eval mode
+        # 切换到评估模式
         self.model.eval()
 
         start = time.time()
@@ -224,7 +226,7 @@ class Trainer:
 
             outputs = self.eval_step(inputs)
 
-            # update metric and loss meters, and log to W&B
+            # 更新指标与损失统计器，并记录到 W&B
             batch_size = self._find_batch_size(inputs)
             self._update_metric_meters(metric_meters, outputs["metrics"], batch_size)
             self._update_loss_meters(loss_meters, outputs["losses"], batch_size)
@@ -232,7 +234,7 @@ class Trainer:
             if self._is_display_iter(cur_iter, len(self.val_loader)):
                 progress.display(cur_iter)
 
-            # measure elapsed time
+            # 统计已用时间
             batch_time.update(time.time() - start)
             start = time.time()
 
@@ -246,7 +248,7 @@ class Trainer:
         if self.cfg.WANDB.ENABLE:
             wandb.log(log_dict)
 
-        # track the best model based on the first metric
+        # 以第一个指标为依据跟踪最优模型
         tracking_meter = metric_meters[0]
 
         return tracking_meter

@@ -1,4 +1,4 @@
-# reference: https://github.com/carrtesy/M2N2/blob/master/Exp/MLP.py
+# 参考实现：https://github.com/carrtesy/M2N2/blob/master/Exp/MLP.py
 
 
 from copy import deepcopy

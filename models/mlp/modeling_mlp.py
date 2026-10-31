@@ -1,4 +1,4 @@
-# reference: https://github.com/carrtesy/M2N2/blob/master/models/MLP.py
+# 参考实现：https://github.com/carrtesy/M2N2/blob/master/models/MLP.py
 import copy
 import torch
 import torch.nn as nn
@@ -46,12 +46,12 @@ class MLP(nn.Module):
         else:
             reconstructed_x = self.forward(x)
 
-        # Calculate reconstruction loss
+        # 计算重构损失
         loss = F.mse_loss(reconstructed_x, x, reduction='none')
         
         score = loss.mean(dim=tuple(range(1, loss.dim())))
         
-        # Restore the original training state of the model
+        # 恢复模型原本的训练状态
         self.train(is_training)
         
         return score
@@ -64,13 +64,13 @@ class MLP(nn.Module):
         if self.cfg.TEST.TTA.ENABLE and self.cfg.TEST.TTA.METHOD == 'CANDI' and hasattr(self, 'sana_in'):
             x = x + self.sana_in(x)
         
-        # Forward pass through the encoder to get representations
+        # 通过编码器前向传播得到表征
         z = self.encoder(x.reshape(x.shape[0], -1))
 
-        #! l2-normalize the representations
+        #! 对表征做 L2 归一化
         z = F.normalize(z, p=2, dim=1)
         
-        # Restore the original training state of the model
+        # 恢复模型原本的训练状态
         self.train(is_training)
         
         return z

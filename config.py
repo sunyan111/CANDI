@@ -2,18 +2,18 @@ from yacs.config import CfgNode as CN
 
 
 _C = CN()
-# random seed number
+# 随机种子
 _C.SEED = 0
-# number of gpus per node
+# 每个节点的 GPU 数量
 _C.NUM_GPUS = 4
 _C.VISIBLE_DEVICES = 0
-# directory to save result txt file
+# 保存结果 txt 文件的目录
 _C.RESULT_DIR = "results"
 
 
 
 _C.DATA_LOADER = CN()
-# the number of data loading workers per gpu
+# 每个 GPU 的数据加载进程数
 _C.DATA_LOADER.NUM_WORKERS = 2
 _C.DATA_LOADER.PIN_MEMORY = True
 _C.DATA_LOADER.DROP_LAST = True
@@ -40,15 +40,15 @@ _C.TRAIN.BATCH_SIZE = 256
 _C.TRAIN.SHUFFLE = True
 _C.TRAIN.DROP_LAST = True
 _C.TRAIN.SPLIT = 'train'
-# directory to save checkpoints
+# 保存 checkpoint 的目录
 _C.TRAIN.CHECKPOINT_DIR = 'results'
-# path to checkpoint to resume training
+# 用于恢复训练的 checkpoint 路径
 _C.TRAIN.RESUME = ''
-# epoch period to save checkpoint
+# 保存 checkpoint 的 epoch 间隔
 _C.TRAIN.CHECKPOINT_PERIOD = 200
-# epoch period to evaluate on a validation set
+# 在验证集上评估的 epoch 间隔
 _C.TRAIN.EVAL_PERIOD = 5
-# iteration frequency to print progress meter
+# 打印进度的 iteration 频率
 _C.TRAIN.PRINT_FREQ = 100
 _C.TRAIN.METRIC_BEST = float("inf")
 _C.TRAIN.IS_METRIC_LOWER_BETTER = True
@@ -71,24 +71,24 @@ _C.TEST.BATCH_SIZE = 256
 _C.TEST.SHUFFLE = False
 _C.TEST.DROP_LAST = False
 _C.TEST.THRESHOLD = CN()
-_C.TEST.THRESHOLD.TYPE = 'ratio'  # ratio, best_f1
-_C.TEST.THRESHOLD.ANOMALY_RATIO = 0.5  # percent
+_C.TEST.THRESHOLD.TYPE = 'ratio'  # ratio（验证集分位数）, best_f1（测试集最优 F1）
+_C.TEST.THRESHOLD.ANOMALY_RATIO = 0.5  # 百分比
 _C.TEST.ANOMALY_SCORES_DIR = ""
 _C.TEST.TTA = CN()
 _C.TEST.TTA.ENABLE = True
-_C.TEST.TTA.METHOD = 'CANDI'  # M2N2, CANDI
+_C.TEST.TTA.METHOD = 'CANDI'  # 可选值：M2N2、CANDI
 _C.TEST.TTA.M2N2 = CN()
 _C.TEST.TTA.M2N2.GAMMA = 0.99999
 _C.TEST.TTA.CANDI = CN()
-_C.TEST.TTA.CANDI.USE_FPM = True  # Whether to use FPM in CANDI adapter
-_C.TEST.TTA.CANDI.USE_SANA = True  # Whether to use SANA in CANDI adapter
-_C.TEST.TTA.CANDI.GATING_INIT = 0.0  # Initial value for the gating parameter in CANDI adapter
+_C.TEST.TTA.CANDI.USE_FPM = True  # CANDI 适配器是否使用 FPM（误报记忆库）
+_C.TEST.TTA.CANDI.USE_SANA = True  # CANDI 适配器是否使用 SANA
+_C.TEST.TTA.CANDI.GATING_INIT = 0.0  # CANDI 适配器中门控参数的初始值
 _C.TEST.TTA.CANDI.MIN_SAMPLES = 16
-_C.TEST.TTA.CANDI.USE_HARD = True  # Whether to use hard samples in CANDI adapter
-_C.TEST.TTA.CANDI.USE_MODERATE = True  # Whether to use moderate samples in CANDI adapter
-_C.TEST.TTA.STEPS = 1  # Number of steps for TTA
+_C.TEST.TTA.CANDI.USE_HARD = True  # CANDI 适配器是否使用困难样本
+_C.TEST.TTA.CANDI.USE_MODERATE = True  # CANDI 适配器是否使用中等样本
+_C.TEST.TTA.STEPS = 1  # TTA 的优化步数
 _C.TEST.TTA.SOLVER = CN()
-_C.TEST.TTA.SOLVER.OPTIMIZING_METHOD = 'sgd'  # sgd, Radam, sam_adam, sam_Radam, adamw
+_C.TEST.TTA.SOLVER.OPTIMIZING_METHOD = 'sgd'  # 可选值：sgd、Radam、sam_adam、sam_Radam、adamw
 _C.TEST.TTA.SOLVER.BASE_LR = 0.0001
 _C.TEST.TTA.SOLVER.WEIGHT_DECAY = 0.0001
 _C.TEST.TTA.SOLVER.MOMENTUM = 0.9
@@ -103,7 +103,7 @@ _C.TEST.TTA.SOLVER.GRADIENT_CLIP_NORM = 0.5
 _C.SOLVER = CN()
 _C.SOLVER.START_EPOCH = 0
 _C.SOLVER.MAX_EPOCH = 30
-_C.SOLVER.OPTIMIZING_METHOD = 'adam'  # sgd, Radam, sam_adam, sam_Radam, adamw
+_C.SOLVER.OPTIMIZING_METHOD = 'adam'  # 可选值：sgd、Radam、sam_adam、sam_Radam、adamw
 _C.SOLVER.BASE_LR = 0.0001
 _C.SOLVER.WEIGHT_DECAY = 0.0001
 _C.SOLVER.MOMENTUM = 0.9
@@ -118,8 +118,9 @@ _C.SOLVER.GRADIENT_CLIP = True
 _C.SOLVER.GRADIENT_CLIP_NORM = 0.5
 
 
+
 _C.MODEL = CN()
-_C.MODEL.NAME = 'MLP'  # 'TIMESNET', 'MLP'
+_C.MODEL.NAME = 'MLP'  # 可选值：'TIMESNET'、'MLP'
 
 
 
@@ -131,7 +132,7 @@ _C.MLP.LOSS_NAMES = ("Recon",)
 
 
 _C.SANA = CN()
-_C.SANA.TYPE = "TCN_iTrans"  # TCN_iTrans, Linear
+_C.SANA.TYPE = "TCN_iTrans"  # 可选值：TCN_iTrans、Linear
 _C.SANA.d_model = 512
 _C.SANA.n_heads = 8
 _C.SANA.e_layers = 1
