@@ -128,8 +128,12 @@ class CANDIAdapter(Adapter):
         np.save(val_repr_path, self.val_representations.detach().cpu().numpy())
         print(f"Validation representations saved to {val_repr_path}")
 
+        #参考集均值 未用到
         self.val_representations_mean = torch.mean(self.val_representations, dim=0)
+
+        #参考集协方差
         self.val_representations_cov = torch.cov(self.val_representations.T)
+        #参考集协方差的伪逆
         self.representations_cov_inv = torch.linalg.pinv(self.val_representations_cov)
 
         # Top-k（困难样本）筛选
