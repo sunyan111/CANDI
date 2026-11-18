@@ -36,8 +36,10 @@ class Predictor:
         
         self.train_scores = self._get_train_scores()
         if self.tta and self.cfg.TEST.TTA.METHOD == 'CANDI':
+            #如果走tta，就返回验证集、及验证集异常分数
             self.val_scores, self.val_inputs = self._get_val_scores(return_inputs=True)
         else:
+            #如果没有走tta，就返回验证集异常分数
             self.val_scores = self._get_val_scores()
 
         #! results without TTA

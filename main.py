@@ -23,6 +23,7 @@ def main():
     set_seeds(cfg.SEED)
 
     # build model
+    #建立模型
     model = build_model(cfg)
 
     # build trainer

@@ -9,13 +9,20 @@ class MLP(nn.Module):
     def __init__(self, cfg):
         super().__init__()
         self.cfg = cfg
-
+        #定义好窗口长度、通道数、潜在向量维度
+        #窗口长度
         seq_len = self.cfg.DATA.WIN_SIZE
+        #通道数
         num_channels = self.cfg.DATA.N_VAR
+        #潜在向量维度
         latent_space_size = self.cfg.MLP.Z_SIZE
         
         self.L, self.C = seq_len, num_channels
+        #seq_len*num_channels：窗口长度*通道数=输入维度
+        #latent_space_size：潜在向量维度
+        #实例化编码器
         self.encoder = Encoder(seq_len*num_channels, latent_space_size)
+        #实例化解码器
         self.decoder = Decoder(seq_len*num_channels, latent_space_size)
 
         self.use_normalizer = False
