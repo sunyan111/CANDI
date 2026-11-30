@@ -90,6 +90,7 @@ class Trainer:
         # switch to train mode
         self.model.train()
 
+        #batch的数量 
         data_size = len(self.train_loader)
 
         start = time.time()

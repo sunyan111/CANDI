@@ -1,0 +1,31 @@
+# update_002_moderate
+reference = train (n per channel = 189480)
+target    = moderate (n per channel = 1240)
+D_THRESHOLD = 0.100000    P_THRESHOLD = 0.050000
+flagged channels (D > D_THRESHOLD and p < P_THRESHOLD): 26/38
+  channel 00: D=0.231099 p=0.000000 | ref mean/std=0.0003/1.0001 -> tgt mean/std=-0.1792/0.5326
+  channel 02: D=0.152538 p=0.000000 | ref mean/std=0.0000/1.0002 -> tgt mean/std=-0.0574/0.0439
+  channel 03: D=0.204188 p=0.000000 | ref mean/std=0.0001/1.0002 -> tgt mean/std=-0.0737/0.0481
+  channel 04: D=0.999050 p=0.000000 | ref mean/std=-0.0000/1.0002 -> tgt mean/std=-0.4507/0.0000
+  channel 05: D=0.427681 p=0.000000 | ref mean/std=-0.0003/1.0002 -> tgt mean/std=-0.0094/0.3639
+  channel 06: D=0.722293 p=0.000000 | ref mean/std=0.0008/0.9995 -> tgt mean/std=0.9137/0.2989
+  channel 08: D=0.260724 p=0.000000 | ref mean/std=0.0002/1.0002 -> tgt mean/std=-0.1473/0.2817
+  channel 11: D=0.232680 p=0.000000 | ref mean/std=0.0002/1.0002 -> tgt mean/std=-0.2705/0.3939
+  channel 12: D=0.216078 p=0.000000 | ref mean/std=0.0002/1.0002 -> tgt mean/std=-0.1644/0.2922
+  channel 13: D=0.238577 p=0.000000 | ref mean/std=0.0003/1.0001 -> tgt mean/std=-0.1456/0.5731
+  channel 14: D=0.242127 p=0.000000 | ref mean/std=0.0004/1.0001 -> tgt mean/std=-0.2343/0.4727
+  channel 15: D=0.314328 p=0.000000 | ref mean/std=0.0001/1.0002 -> tgt mean/std=-0.1084/0.1303
+  channel 18: D=0.268650 p=0.000000 | ref mean/std=0.0006/0.9999 -> tgt mean/std=-0.1687/0.8915
+  channel 19: D=0.268660 p=0.000000 | ref mean/std=0.0006/0.9999 -> tgt mean/std=-0.1427/0.8936
+  channel 20: D=0.305901 p=0.000000 | ref mean/std=0.0006/0.9999 -> tgt mean/std=-0.2144/0.9352
+  channel 21: D=0.303315 p=0.000000 | ref mean/std=0.0006/0.9999 -> tgt mean/std=-0.2112/0.9339
+  channel 22: D=0.241745 p=0.000000 | ref mean/std=0.0006/0.9999 -> tgt mean/std=-0.1371/0.8196
+  channel 23: D=0.742347 p=0.000000 | ref mean/std=0.0004/1.0000 -> tgt mean/std=1.1258/0.1933
+  channel 24: D=0.256986 p=0.000000 | ref mean/std=0.0006/0.9999 -> tgt mean/std=-0.1324/0.9623
+  channel 25: D=0.335580 p=0.000000 | ref mean/std=0.0005/0.9999 -> tgt mean/std=0.1741/0.7117
+  channel 27: D=0.307220 p=0.000000 | ref mean/std=0.0006/0.9999 -> tgt mean/std=-0.2164/0.9367
+  channel 29: D=0.180193 p=0.000000 | ref mean/std=-0.0001/1.0002 -> tgt mean/std=-0.3175/0.5715
+  channel 30: D=0.303896 p=0.000000 | ref mean/std=0.0006/0.9999 -> tgt mean/std=-0.2128/0.9349
+  channel 31: D=0.386015 p=0.000000 | ref mean/std=0.0006/0.9999 -> tgt mean/std=-0.3620/0.9219
+  channel 34: D=0.378372 p=0.000000 | ref mean/std=0.0006/0.9998 -> tgt mean/std=-0.4119/0.8911
+  channel 35: D=0.378372 p=0.000000 | ref mean/std=0.0006/0.9998 -> tgt mean/std=-0.4120/0.8911

@@ -86,6 +86,37 @@ _C.TEST.TTA.CANDI.GATING_INIT = 0.0  # Initial value for the gating parameter in
 _C.TEST.TTA.CANDI.MIN_SAMPLES = 16
 _C.TEST.TTA.CANDI.USE_HARD = True  # Whether to use hard samples in CANDI adapter
 _C.TEST.TTA.CANDI.USE_MODERATE = True  # Whether to use moderate samples in CANDI adapter
+# channel-wise gating of the input-side SANA correction (X' = X + G ⊙ ΔX)
+_C.TEST.TTA.CANDI.CHANNEL_GATE = CN()
+_C.TEST.TTA.CANDI.CHANNEL_GATE.ENABLED = False  # whether to gate the SANA correction per channel
+_C.TEST.TTA.CANDI.CHANNEL_GATE.HIDDEN_DIM = 16  # hidden width of the shared gate MLP
+_C.TEST.TTA.CANDI.CHANNEL_GATE.INPUT_DIM = 3  # drift features per channel: [D_KS, shift, slope]
+_C.TEST.TTA.CANDI.CHANNEL_GATE.INIT_BIAS = 2.0  # initial gate ≈ sigmoid(INIT_BIAS) ≈ 0.88
+_C.TEST.TTA.CANDI.CHANNEL_GATE.USE_KS = False  # use the whole-test-set KS statistic as a feature
+_C.TEST.TTA.CANDI.CHANNEL_GATE.FEATURE_CLIP = 10.0  # clip drift features fed to the gate MLP
+# per-channel KS between the FPM adaptation set and the validation set (report-only)
+_C.TEST.TTA.CANDI.ADAPT_KS = CN()
+_C.TEST.TTA.CANDI.ADAPT_KS.ENABLED = False  # whether to compute/save per-channel KS for each adaptation set
+_C.TEST.TTA.CANDI.ADAPT_KS.D_THRESHOLD = 0.1  # KS statistic above which a channel may be flagged
+_C.TEST.TTA.CANDI.ADAPT_KS.P_THRESHOLD = 0.05  # significance level used together with D_THRESHOLD
+_C.TEST.TTA.CANDI.ADAPT_KS.MIN_SAMPLES = 30  # minimum valid samples per channel on both sides
+_C.TEST.TTA.CANDI.ADAPT_KS.MAX_FIGURES = 4  # how many per-channel distribution figures to draw
+_C.TEST.TTA.CANDI.ADAPT_KS.MAX_REPORTS = 20  # cap on the number of reported adaptation updates
+_C.TEST.TTA.CANDI.ADAPT_KS.SAVE_FIGURES = True  # whether to render the comparison figures
+_C.TEST.TTA.CANDI.ADAPT_KS.REFERENCE = "validation"  # reference set for the KS test: validation | train
+# per-channel drift-type tracking of the FPM adaptation set (report-only)
+_C.TEST.TTA.CANDI.ADAPT_DRIFT_TYPE = CN()
+_C.TEST.TTA.CANDI.ADAPT_DRIFT_TYPE.ENABLED = False  # replay selected adaptation windows per channel
+_C.TEST.TTA.CANDI.ADAPT_DRIFT_TYPE.MAX_REPORTS = 20  # cap on the number of reported adaptation updates
+_C.TEST.TTA.CANDI.ADAPT_DRIFT_TYPE.MAX_FIGURES = 4  # how many channel trajectories to draw
+_C.TEST.TTA.CANDI.ADAPT_DRIFT_TYPE.SAVE_FIGURES = True  # whether to render the trajectory figure
+# KS-statistic driven distribution-aware gating modulation:  X' = X + G_base ⊙ (1 + alpha * R) ⊙ ΔX
+_C.TEST.TTA.CANDI.KS_MODULATION = CN()
+_C.TEST.TTA.CANDI.KS_MODULATION.ENABLED = False  # whether to modulate the SANA correction with KS drift strength
+_C.TEST.TTA.CANDI.KS_MODULATION.TAU1 = 0.1  # lower KS threshold: below it the modulation is exactly 1
+_C.TEST.TTA.CANDI.KS_MODULATION.TAU2 = 0.5  # upper KS threshold: above it r=1 and the modulation is 1+alpha
+_C.TEST.TTA.CANDI.KS_MODULATION.ALPHA = 0.5  # strength of the drift-aware amplification
+_C.TEST.TTA.CANDI.KS_MODULATION.SOURCE = "test_global"  # test_global | adaptation_set
 _C.TEST.TTA.STEPS = 1  # Number of steps for TTA
 _C.TEST.TTA.SOLVER = CN()
 _C.TEST.TTA.SOLVER.OPTIMIZING_METHOD = 'sgd'  # sgd, Radam, sam_adam, sam_Radam, adamw
@@ -96,6 +127,21 @@ _C.TEST.TTA.SOLVER.NESTEROV = True
 _C.TEST.TTA.SOLVER.DAMPENING = 0.0
 _C.TEST.TTA.SOLVER.GRADIENT_CLIP = True
 _C.TEST.TTA.SOLVER.GRADIENT_CLIP_NORM = 0.5
+# per-channel KS drift diagnostic (compute-only, never affects TTA / anomaly scores)
+_C.TEST.KS = CN()
+_C.TEST.KS.ENABLE = False  # whether to compute per-channel KS statistics in the test phase
+_C.TEST.KS.MIN_SAMPLES = 30  # minimum valid (finite) samples per channel & side
+# per-channel mean drift type identification (record-only, never affects TTA / anomaly scores)
+_C.TEST.DRIFT_TYPE = CN()
+_C.TEST.DRIFT_TYPE.ENABLE = False  # whether to record per-window / per-channel drift types
+_C.TEST.DRIFT_TYPE.HISTORY_WINDOW = 5  # K: number of recent windows used for the trend/slope
+_C.TEST.DRIFT_TYPE.DRIFT_THRESHOLD = 1.0  # tau_d: normalized deviation from reference mean
+_C.TEST.DRIFT_TYPE.JUMP_THRESHOLD = 0.8  # tau_v: normalized adjacent change treated as a jump
+_C.TEST.DRIFT_TYPE.SLOPE_THRESHOLD = 0.05  # tau_b: normalized slope required for gradual drift
+_C.TEST.DRIFT_TYPE.PERSISTENCE_WINDOW = 2  # windows needed to confirm Abrupt / Gradual
+_C.TEST.DRIFT_TYPE.STABILITY_THRESHOLD = 0.3  # tau_s: tolerance to stay at the candidate level
+_C.TEST.DRIFT_TYPE.MAX_DIRECTION_FLIPS = 1  # allowed sign flips among the last K-1 increments
+_C.TEST.DRIFT_TYPE.RELEASE_WINDOW = 2  # windows back inside the reference band to release a state
 
 
 

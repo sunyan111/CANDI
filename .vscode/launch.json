@@ -1,0 +1,117 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "CANDI: main 完整跑 (SMD_1-8, a=5.0)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "d:/Code_Git/M2N2BaseLine/CANDI/main.py",
+      "args": [
+        "DATA.NAME", "SMD_1-8",
+        "DATA_LOADER.NUM_WORKERS", "0",
+        "TEST.TTA.SOLVER.BASE_LR", "0.03",
+        "TEST.TTA.STEPS", "1",
+        "TEST.TTA.CANDI.GATING_INIT", "0.5",
+        "TEST.THRESHOLD.ANOMALY_RATIO", "5.0"
+      ],
+      "cwd": "d:/Code_Git/M2N2BaseLine/CANDI",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": { "PYTHONUNBUFFERED": "1" }
+    },
+    {
+      "name": "CANDI: main 快速调 (TEST_STEP=5)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "d:/Code_Git/M2N2BaseLine/CANDI/main.py",
+      "args": [
+        "DATA.NAME", "SMD_1-8",
+        "DATA_LOADER.NUM_WORKERS", "0",
+        "DATA.TEST_STEP", "5",
+        "TEST.TTA.SOLVER.BASE_LR", "0.03",
+        "TEST.TTA.STEPS", "1",
+        "TEST.TTA.CANDI.GATING_INIT", "0.5",
+        "TEST.THRESHOLD.ANOMALY_RATIO", "5.0"
+      ],
+      "cwd": "d:/Code_Git/M2N2BaseLine/CANDI",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": { "PYTHONUNBUFFERED": "1" }
+    },
+    {
+      "name": "scratch: 1 config",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "d:/Code_Git/M2N2BaseLine/CANDI/scratch.py",
+      "args": ["--stage", "1"],
+      "cwd": "d:/Code_Git/M2N2BaseLine/CANDI",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": { "PYTHONUNBUFFERED": "1" }
+    },
+    {
+      "name": "scratch: 2 data",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "d:/Code_Git/M2N2BaseLine/CANDI/scratch.py",
+      "args": ["--stage", "2"],
+      "cwd": "d:/Code_Git/M2N2BaseLine/CANDI",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": { "PYTHONUNBUFFERED": "1" }
+    },
+    {
+      "name": "scratch: 3 model",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "d:/Code_Git/M2N2BaseLine/CANDI/scratch.py",
+      "args": ["--stage", "3"],
+      "cwd": "d:/Code_Git/M2N2BaseLine/CANDI",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": { "PYTHONUNBUFFERED": "1" }
+    },
+    {
+      "name": "scratch: 4 threshold",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "d:/Code_Git/M2N2BaseLine/CANDI/scratch.py",
+      "args": ["--stage", "4"],
+      "cwd": "d:/Code_Git/M2N2BaseLine/CANDI",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": { "PYTHONUNBUFFERED": "1" }
+    },
+    {
+      "name": "scratch: 5 adapter",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "d:/Code_Git/M2N2BaseLine/CANDI/scratch.py",
+      "args": ["--stage", "5"],
+      "cwd": "d:/Code_Git/M2N2BaseLine/CANDI",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": { "PYTHONUNBUFFERED": "1" }
+    },
+    {
+      "name": "scratch: 6 online (5 batch)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "d:/Code_Git/M2N2BaseLine/CANDI/scratch.py",
+      "args": ["--stage", "6", "--batches", "5"],
+      "cwd": "d:/Code_Git/M2N2BaseLine/CANDI",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": { "PYTHONUNBUFFERED": "1" }
+    },
+    {
+      "name": "当前文件",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "cwd": "d:/Code_Git/M2N2BaseLine/CANDI",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ]
+}

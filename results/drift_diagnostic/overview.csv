@@ -1,0 +1,5 @@
+dataset,n_windows,n_channels,pct_None,pct_Abrupt,pct_Gradual,pct_Uncertain,final_None,final_Abrupt,final_Gradual,channels_ever_abrupt,channels_ever_gradual,degenerate_channels
+SMD_1-8,23690,38,54.13,0.95,15.55,29.37,23,1,4,11,28,8
+SMD_2-1,23685,38,67.05,0.48,11.96,20.5,29,0,3,17,29,5
+SMD_2-4,23680,38,59.48,0.07,10.12,30.32,26,0,2,16,28,8
+SMD_3-2,23694,38,61.79,0.19,15.48,22.54,22,0,7,13,25,6

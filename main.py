@@ -27,6 +27,7 @@ def main():
     model = build_model(cfg)
 
     # build trainer
+    #建立训练器
     trainer = build_trainer(cfg, model)
 
     if cfg.TRAIN.ENABLE:

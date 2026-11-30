@@ -1,0 +1,1 @@
+AUROC_wo_tta: 0.6574, AUPRC_wo_tta: 0.2912, Precision_wo_tta: 0.6585, Recall_wo_tta: 0.1663, F1_wo_tta: 0.2655, AUROC_w_tta: 0.6868, AUPRC_w_tta: 0.3055, Precision_w_tta: 0.6873, Recall_w_tta: 0.1639, F1_w_tta: 0.2647

@@ -13,7 +13,10 @@ def build_model(cfg):
     }
 
     if model_name in model_mapping:
-        model = model_mapping[model_name](cfg)
+        #选择模型类
+        cls=model_mapping[model_name]
+        #创建模型实例
+        model = cls(cfg)
     else:
         raise ValueError(f"Unknown model name: {model_name}")
 
