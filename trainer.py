@@ -49,6 +49,7 @@ class Trainer:
 
     def train(self):
         metric_best = self.cfg.TRAIN.METRIC_BEST
+        #tqdm就是一个带进度条的循环
         for cur_epoch in tqdm(range(self.cfg.SOLVER.START_EPOCH, self.cfg.SOLVER.MAX_EPOCH)):
             self.train_epoch()
 
